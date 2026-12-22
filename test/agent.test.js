@@ -80,3 +80,8 @@ test('knows where LinkedIn publishes its docs', () => {
   assert.ok(isOfficial('https://learn.microsoft.com/en-us/linkedin/consumer', 'LinkedIn'));
   assert.ok(!isOfficial('https://learn.microsoft.com/en-us/connectors/other', 'LinkedIn'));
 });
+
+test("member posts on the provider's own site are not official", () => {
+  assert.ok(!isOfficial('https://www.linkedin.com/pulse/before-you-connect', 'LinkedIn'));
+  assert.ok(!isOfficial('https://community.slack.com/x', 'Slack'));
+});
