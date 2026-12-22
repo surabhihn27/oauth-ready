@@ -25,6 +25,7 @@ GitHub OAuth app registration and Gmail setup up to creating a client (23 Decemb
 
 ## Limitations
 - A matching quote shows the text is on the page. A second AI check then asks whether it supports the claim, but that check can be wrong too. Spot-check sources.
+- The second check does not always run (the guide says so when it cannot), and some guides come out almost entirely Unverified.
 - Search may return third-party or outdated pages. The code, not the model, decides which pages are official (the domain must carry the app's name, plus a short list of exceptions), so some real official pages may stay Unverified.
 - Only claims are quote-checked. The verdict is not, and it can leave out a restriction: one LinkedIn run did not mention the API terms on automated posting.
 - First live Slack guide said "Self-serve" and listed mention-only permissions for reading messages; the instructions were tightened.
