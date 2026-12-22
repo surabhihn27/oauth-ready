@@ -22,13 +22,13 @@ function claim(c, shared) {
   let s = ['Tested','Documented','Unverified'].includes(c?.status) ? c.status : 'Unverified';
   if (shared && s === 'Tested') s = 'Unverified';
   return `<span class="tag ${s}">${s}</span>${esc(short(c?.text))} ${c?.source ? link(c.source, 'source') : ''}`
-    + (c?.quote ? `<div class="mut">“${esc(c.quote)}”</div>` : '');
+    + (c?.quote ? `<details class="mut"><summary>show quote</summary>“${esc(c.quote)}”</details>` : '');
 }
 
 function render(g, shared) {
   if (g.problem) { $('out').innerHTML = `<div class="card">${esc(g.problem)}</div>`; return; }
   const c = x => claim(x, shared);
-  const sec = (title, items) => items?.length ? `<div class="card"><h3>${title}</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>` : '';
+  const sec = (title, items, tag = 'ul') => items?.length ? `<div class="card"><h3>${title}</h3><${tag}>${items.map(i => `<li>${i}</li>`).join('')}</${tag}></div>` : '';
   const who = g.audiences?.length ? `<div class="card"><h3>Who can you ship it to?</h3>${g.audiences.map(a =>
     `<div class="row"><strong>${esc(a.who)}</strong><span class="tag">${esc(a.answer)}</span><div>${c(a.claim)}</div></div>`).join('')}</div>` : '';
   const h = g.hardest;
@@ -46,11 +46,12 @@ function render(g, shared) {
   ${hard}
   ${sec('Permissions', g.scopes?.map(c))}
   ${sec('Requirements', g.requirements?.map(c))}
-  ${sec('Steps', g.steps?.map(s => `<strong>${esc(s.who)}:</strong> ${c(s.claim)}`))}
+  ${sec('Steps', g.steps?.map(s => `<strong>${esc(s.who)}:</strong> ${c(s.claim)}`), 'ol')}
   ${sec('Blockers', g.blockers?.map(b => `${c(b.claim)}<div><em>What to do:</em> ${esc(b.whatToDo)}</div>`))}
   ${g.emailDraft ? `<div class="card"><h3>Draft email to the provider</h3><pre>${esc(g.emailDraft)}</pre></div>` : ''}
   ${g.notTested ? `<div class="card"><h3>Not tested</h3>${esc(g.notTested)}</div>` : ''}
-  ${sec('Pages the agent read', g.sources?.map(s => link(s.url, s.title) + (s.official === undefined ? '' : s.official ? ' (official)' : ' (third party)')))}
+  ${g.sources?.length ? `<details class="card"><summary>Pages the agent read (${g.sources.length})</summary><ul>${g.sources.map(s =>
+    `<li>${link(s.url, s.title)}${s.official === undefined ? '' : s.official ? ' (official)' : ' (third party)'}</li>`).join('')}</ul></details>` : ''}
   <p class="mut">Using Composio? Check whether ${link('https://docs.composio.dev/toolkits/managed-auth', 'managed auth')} covers this app. You may not need your own OAuth app yet.</p>`;
   $('copy').onclick = async e => {
     try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; }
