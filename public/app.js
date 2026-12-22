@@ -14,11 +14,14 @@ async function unpack(s) {
   return JSON.parse(new TextDecoder().decode(await pipe(b, new DecompressionStream('gzip'))));
 }
 
+// Google permission names are web addresses; show the short form.
+const short = s => String(s ?? '').replaceAll('https://www.googleapis.com/auth/', '');
+
 function claim(c, shared) {
   // A shared link can be edited by anyone, so it may never claim "Tested".
   let s = ['Tested','Documented','Unverified'].includes(c?.status) ? c.status : 'Unverified';
   if (shared && s === 'Tested') s = 'Unverified';
-  return `<span class="tag ${s}">${s}</span>${esc(c?.text)} ${c?.source ? link(c.source, 'source') : ''}`
+  return `<span class="tag ${s}">${s}</span>${esc(short(c?.text))} ${c?.source ? link(c.source, 'source') : ''}`
     + (c?.quote ? `<div class="mut">“${esc(c.quote)}”</div>` : '');
 }
 
@@ -29,8 +32,8 @@ function render(g, shared) {
   const who = g.audiences?.length ? `<div class="card"><h3>Who can you ship it to?</h3>${g.audiences.map(a =>
     `<div class="row"><strong>${esc(a.who)}</strong><span class="tag">${esc(a.answer)}</span><div>${c(a.claim)}</div></div>`).join('')}</div>` : '';
   const h = g.hardest;
-  const hard = h ? `<div class="card"><h3>What makes this hard: ${esc(h.scope)}</h3><div>${c(h.why)}</div>${h.lighter
-    ? `<h4>Can you avoid it? Try ${esc(h.lighter.scope)}</h4><div>${c(h.lighter.claim)}</div><p><em>What you give up:</em> ${esc(h.lighter.tradeoff)}</p>`
+  const hard = h ? `<div class="card"><h3>What makes this hard: ${esc(short(h.scope))}</h3><div>${c(h.why)}</div>${h.lighter
+    ? `<h4>Can you avoid it? Try ${esc(short(h.lighter.scope))}</h4><div>${c(h.lighter.claim)}</div><p><em>What you give up:</em> ${esc(h.lighter.tradeoff)}</p>`
     : '<p class="mut">No lighter permission found in the pages read.</p>'}</div>` : '';
   $('out').innerHTML = `
   <div class="card"><h2>${esc(g.app)}</h2><span class="tag">${esc(g.difficulty)}</span>

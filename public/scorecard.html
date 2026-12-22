@@ -25,7 +25,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}td,th{b
 <tr><td>LinkedIn</td><td>Marked third-party text as Documented.</td><td><strong>Wrong</strong></td><td>The model was choosing what counted as official. Code decides now; a member article still slipped through, and that fix is not retested.</td></tr>
 <tr><td>LinkedIn</td><td>Verdict left out the API terms on automated posting.</td><td><strong>Missed</strong></td><td>Open. Verdicts are not quote-checked.</td></tr>
 <tr><td>Zorblatt CRM (made up)</td><td>Said it does not seem to exist.</td><td><strong>Right</strong></td><td>No change.</td></tr>
+<tr><td>Gmail, sending only</td><td>Asked for gmail.send and not for permission to read mail.</td><td><strong>Right</strong></td><td>Matches <a href="https://developers.google.com/workspace/gmail/api/auth/scopes">Google’s scope list</a>.</td></tr>
+<tr><td>Gmail, sending only</td><td>Suggested an add-on permission as a lighter option.</td><td><strong>Wrong</strong></td><td>It only works inside a Workspace add-on. Instructions changed; not retested.</td></tr>
 </table></div>
 <p><strong>Takeaway:</strong> a quote that matches a page does not make a guide right. Read the source before you rely on a claim.</p>
-<p class="mut">The “Who can you ship it to?” and “What makes this hard” sections were added after these runs and are not scored yet.</p>
+<p class="mut">Only the two Gmail rows test the “Who can you ship it to?” and “What makes this hard” features, which were added after the other runs.</p>
 </main></body></html>

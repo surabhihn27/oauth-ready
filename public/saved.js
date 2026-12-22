@@ -41,7 +41,8 @@ export const SAVED = {
     steps: [
       { who: 'You', claim: t('Create a Google Cloud project and select it. It can be hard to find: search for it in the project picker.') },
       { who: 'You', claim: t('Enable the Gmail API. No billing was needed.') },
-      { who: 'You', claim: t('Set up the consent screen with an External audience and add yourself as a test user.') },
+      { who: 'You', claim: t('Set up the consent screen with an External audience.') },
+      { who: 'You', claim: u('Add yourself as a test user.') },
       { who: 'You', claim: t('Under Data Access, add gmail.readonly and save.') },
       { who: 'You', claim: t('Create a Web application client with your redirect URI.') },
       { who: 'You', claim: t('Store the secret safely. Do not screenshot it.') },
