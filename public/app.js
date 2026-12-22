@@ -26,19 +26,28 @@ function render(g, shared) {
   if (g.problem) { $('out').innerHTML = `<div class="card">${esc(g.problem)}</div>`; return; }
   const c = x => claim(x, shared);
   const sec = (title, items) => items?.length ? `<div class="card"><h3>${title}</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>` : '';
+  const who = g.audiences?.length ? `<div class="card"><h3>Who can you ship it to?</h3>${g.audiences.map(a =>
+    `<div class="row"><strong>${esc(a.who)}</strong><span class="tag">${esc(a.answer)}</span><div>${c(a.claim)}</div></div>`).join('')}</div>` : '';
+  const h = g.hardest;
+  const hard = h ? `<div class="card"><h3>What makes this hard: ${esc(h.scope)}</h3><div>${c(h.why)}</div>${h.lighter
+    ? `<h4>Can you avoid it? Try ${esc(h.lighter.scope)}</h4><div>${c(h.lighter.claim)}</div><p><em>What you give up:</em> ${esc(h.lighter.tradeoff)}</p>`
+    : '<p class="mut">No lighter permission found in the pages read.</p>'}</div>` : '';
   $('out').innerHTML = `
   <div class="card"><h2>${esc(g.app)}</h2><span class="tag">${esc(g.difficulty)}</span>
     <p><strong>${esc(g.verdict)}</strong></p>
     <p><strong>Your effort (estimate):</strong> ${esc(g.effort)}</p><p><strong>Their wait:</strong> ${c(g.wait)}</p>
     <p class="mut">Checked ${esc(g.date)} (UTC)${shared ? '. Shared copy: this site cannot confirm it was not edited.' : ''}</p>
     <button id="copy">Copy link</button></div>
+  ${who}
+  ${hard}
   ${sec('Permissions', g.scopes?.map(c))}
   ${sec('Requirements', g.requirements?.map(c))}
   ${sec('Steps', g.steps?.map(s => `<strong>${esc(s.who)}:</strong> ${c(s.claim)}`))}
   ${sec('Blockers', g.blockers?.map(b => `${c(b.claim)}<div><em>What to do:</em> ${esc(b.whatToDo)}</div>`))}
   ${g.emailDraft ? `<div class="card"><h3>Draft email to the provider</h3><pre>${esc(g.emailDraft)}</pre></div>` : ''}
   ${g.notTested ? `<div class="card"><h3>Not tested</h3>${esc(g.notTested)}</div>` : ''}
-  ${sec('Pages the agent read', g.sources?.map(s => link(s.url, s.title) + (s.official === undefined ? '' : s.official ? ' (official)' : ' (third party)')))}`;
+  ${sec('Pages the agent read', g.sources?.map(s => link(s.url, s.title) + (s.official === undefined ? '' : s.official ? ' (official)' : ' (third party)')))}
+  <p class="mut">Using Composio? Check whether ${link('https://docs.composio.dev/toolkits/managed-auth', 'managed auth')} covers this app. You may not need your own OAuth app yet.</p>`;
   $('copy').onclick = async e => {
     try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; }
     catch { e.target.textContent = 'Copy the address bar'; }
@@ -60,7 +69,8 @@ async function route() {
 $('form').onsubmit = async e => {
   e.preventDefault();
   const button = e.target.querySelector('button');
-  button.disabled = true; $('out').innerHTML = ''; $('status').textContent = 'Starting…';
+  button.disabled = true; $('out').innerHTML = '';
+  if (location.hash) history.pushState(null, '', location.pathname); // drop the previous guide's link $('status').textContent = 'Starting…';
   try {
     const res = await fetch('/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ app: $('app').value, useCase: $('use').value }) });

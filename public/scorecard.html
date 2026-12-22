@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OAuth Ready: how accurate is it?</title>
+<style>
+:root{--bg:#fafaf7;--ink:#17201b;--mut:#66706a;--line:#e2e4de;--acc:#1f6f4a}
+@media(prefers-color-scheme:dark){:root{--bg:#111512;--ink:#eef1ee;--mut:#9aa59e;--line:#2b332e;--acc:#5fc492}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:860px;margin:auto;padding:24px 16px}
+a{color:var(--acc)}.mut{color:var(--mut);font-size:14px}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}td,th{border-top:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body><main>
+<p><a href="./">← OAuth Ready</a></p>
+<h1>How accurate is it?</h1>
+<p>Results from hand-testing the live agent on 23 December 2026. This is a small sample chosen while debugging, not a benchmark.</p>
+<div class="scroll"><table>
+<tr><th>Test</th><th>What the agent did</th><th>Result</th><th>What happened next</th></tr>
+<tr><td>Slack</td><td>Called it “Self-serve”.</td><td><strong>Wrong</strong></td><td>Missed <a href="https://api.slack.com/changelog/automation">Marketplace distribution</a>. Instructions changed; later runs raised it.</td></tr>
+<tr><td>Slack</td><td>Gave a mention-only permission for reading messages.</td><td><strong>Wrong</strong></td><td>Reading channels needs <a href="https://docs.slack.dev/reference/scopes/channels.history.md">channels:history</a>. A later run still did not name it; fix not retested.</td></tr>
+<tr><td>Slack</td><td>Marked every claim Unverified.</td><td><strong>Wrong</strong></td><td>Fixed: the next run had Documented claims with quotes.</td></tr>
+<tr><td>Slack</td><td>Reported a 1 request per minute history limit for unlisted commercial apps.</td><td><strong>Right</strong></td><td>Matches <a href="https://api.slack.com/changelog/2025-05-terms-rate-limit-update-and-faq">Slack’s notice</a>.</td></tr>
+<tr><td>LinkedIn</td><td>Said the Share on LinkedIn product grants w_member_social.</td><td><strong>Right</strong></td><td>Matches <a href="https://developer.linkedin.com/documents/share-api">LinkedIn’s page</a>.</td></tr>
+<tr><td>LinkedIn</td><td>Marked third-party text as Documented.</td><td><strong>Wrong</strong></td><td>The model was choosing what counted as official. Code decides now; a member article still slipped through, and that fix is not retested.</td></tr>
+<tr><td>LinkedIn</td><td>Verdict left out the API terms on automated posting.</td><td><strong>Missed</strong></td><td>Open. Verdicts are not quote-checked.</td></tr>
+<tr><td>Zorblatt CRM (made up)</td><td>Said it does not seem to exist.</td><td><strong>Right</strong></td><td>No change.</td></tr>
+</table></div>
+<p><strong>Takeaway:</strong> a quote that matches a page does not make a guide right. Read the source before you rely on a claim.</p>
+<p class="mut">The “Who can you ship it to?” and “What makes this hard” sections were added after these runs and are not scored yet.</p>
+</main></body></html>

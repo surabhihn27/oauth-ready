@@ -14,6 +14,9 @@ Tests: `npm test`. Local run: `npx vercel dev` with a `.env` file (see `.env.exa
 - **Verdict first.** Developers need to know whether launch is quick or slow before they build.
 - **Code decides the evidence label.** "Documented" requires a retrieved page and a quote found on it. The agent can never claim "Tested".
 - **No database.** A shared link carries the guide. Links are long, and shared copies can never show "Tested".
+- **Three audiences in one guide.** "Can I ship it?" differs for yourself, your team and the public.
+- **Show the way around.** The guide names the permission that triggers review and any lighter one it found.
+- **Publish the misses.** `/scorecard.html` lists what the live agent got right and wrong.
 - **Few depth-first examples** instead of 100 shallow guides.
 
 ## What was tested by hand

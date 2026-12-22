@@ -85,3 +85,16 @@ test("member posts on the provider's own site are not official", () => {
   assert.ok(!isOfficial('https://www.linkedin.com/pulse/before-you-connect', 'LinkedIn'));
   assert.ok(!isOfficial('https://community.slack.com/x', 'Slack'));
 });
+
+test('always answers for all three audiences', () => {
+  const g = checkGuide({ audiences: [{ who: 'The public', answer: 'Sure!' }] }, pages);
+  assert.deepEqual(g.audiences.map(a => a.who), ['Just me', 'My team', 'The public']);
+  assert.equal(g.audiences[2].answer, 'Unclear');
+  assert.equal(g.hardest, null);
+});
+
+test('checks the lighter permission claim like any other', () => {
+  const g = checkGuide({ hardest: { scope: 'read', why: good, lighter: { scope: 'send', claim: { ...good, quote: 'this sentence was made up by the model' } } } }, pages);
+  assert.equal(g.hardest.why.status, 'Documented');
+  assert.equal(g.hardest.lighter.claim.status, 'Unverified');
+});

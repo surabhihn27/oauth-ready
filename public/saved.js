@@ -7,6 +7,10 @@ export const SAVED = {
   github: {
     app: 'GitHub (basic OAuth app)', difficulty: 'Self-serve', date: '2026-12-23',
     verdict: 'You can set it up right away. You fill in one form and get your app’s ID and secret; in our test nobody had to approve it.',
+    audiences: [
+      { who: 'Just me', answer: 'Yes', claim: t('Registering the app needed no review. A real sign-in was not tested.') },
+      { who: 'My team', answer: 'Unclear', claim: u('Organisations can restrict which OAuth apps reach their data. Not checked here.') },
+      { who: 'The public', answer: 'Unclear', claim: u('No review was seen at registration, but public sign-in was not tested.') }],
     scopes: [d('Your app requests scopes when a user signs in.', 'https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps')],
     effort: 'One form (tested)', wait: t('No review seen at registration.'),
     requirements: [t('A GitHub account, an app name, a homepage URL and a redirect URI.')],
@@ -21,6 +25,13 @@ export const SAVED = {
   gmail: {
     app: 'Gmail (read a user’s email)', difficulty: 'Review needed', date: '2026-12-23',
     verdict: 'You can try it today, but you can’t launch it today. Google has to check your app before the public can use it properly, because reading email is very private.',
+    audiences: [
+      { who: 'Just me', answer: 'Yes, with limits', claim: d('Add yourself as a listed test user while the app is in Testing.', 'https://support.google.com/cloud/answer/15549945') },
+      { who: 'My team', answer: 'Yes, with limits', claim: d('While testing, up to 100 listed test users can connect.', 'https://support.google.com/cloud/answer/15549945') },
+      { who: 'The public', answer: 'Not yet', claim: d('Restricted scopes need verification unless an exception applies.', RSV) }],
+    hardest: { scope: 'gmail.readonly', why: d('It is a restricted scope, so a public launch needs Google’s verification.', RSV),
+      lighter: { scope: 'gmail.send', claim: d('It only sends messages, and Google lists it as sensitive, a lighter tier than restricted.', 'https://developers.google.com/workspace/gmail/api/auth/scopes'),
+        tradeoff: 'Your app cannot read any email.' } },
     scopes: [t('gmail.readonly, which Google lists as a restricted scope.')],
     effort: 'One sitting in Google Cloud (time not measured)', wait: u('Review time: not confirmed.'),
     requirements: [
