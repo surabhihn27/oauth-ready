@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkClaim, checkGuide, isOfficial, write } from '../lib/agent.js';
+import { checkClaim, checkGuide, isOfficial, readJson, write } from '../lib/agent.js';
 import handler from '../api/generate.js';
 
 const pages = [{ url: 'https://docs.example.com/oauth', title: 'Docs', text: 'Apps must be reviewed by our team before public launch.' }];
@@ -97,4 +97,18 @@ test('checks the lighter permission claim like any other', () => {
   const g = checkGuide({ hardest: { scope: 'read', why: good, lighter: { scope: 'send', claim: { ...good, quote: 'this sentence was made up by the model' } } } }, pages);
   assert.equal(g.hardest.why.status, 'Documented');
   assert.equal(g.hardest.lighter.claim.status, 'Unverified');
+});
+
+test('reads JSON wrapped in fences or extra words', () => {
+  const reply = text => ({ candidates: [{ content: { parts: [{ text }] } }] });
+  assert.equal(readJson(reply('Here it is:\n```json\n{"app":"x"}\n```')).app, 'x');
+  assert.equal(readJson(reply('{"app":"cut off')), null);
+});
+
+test('asks another model when the answer is unreadable', async () => {
+  let calls = 0;
+  globalThis.fetch = async () => ++calls === 1
+    ? new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"app":' }] } }] })) : answer();
+  assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
+  assert.equal(calls, 2);
 });
