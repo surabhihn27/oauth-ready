@@ -1,0 +1,89 @@
+import { SAVED } from './saved.js';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const link = (url, label) => /^https?:\/\//i.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label ?? url)}</a>` : '';
+
+// Shared links carry the whole guide, so no database is needed.
+async function pipe(bytes, stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function pack(g) {
+  const b = await pipe(new TextEncoder().encode(JSON.stringify(g)), new CompressionStream('gzip'));
+  return btoa(Array.from(b, c => String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function unpack(s) {
+  const b = Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(await pipe(b, new DecompressionStream('gzip'))));
+}
+
+function claim(c, shared) {
+  // A shared link can be edited by anyone, so it may never claim "Tested".
+  let s = ['Tested','Documented','Unverified'].includes(c?.status) ? c.status : 'Unverified';
+  if (shared && s === 'Tested') s = 'Unverified';
+  return `<span class="tag ${s}">${s}</span>${esc(c?.text)} ${c?.source ? link(c.source, 'source') : ''}`
+    + (c?.quote ? `<div class="mut">“${esc(c.quote)}”</div>` : '');
+}
+
+function render(g, shared) {
+  if (g.problem) { $('out').innerHTML = `<div class="card">${esc(g.problem)}</div>`; return; }
+  const c = x => claim(x, shared);
+  const sec = (title, items) => items?.length ? `<div class="card"><h3>${title}</h3><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>` : '';
+  $('out').innerHTML = `
+  <div class="card"><h2>${esc(g.app)}</h2><span class="tag">${esc(g.difficulty)}</span>
+    <p><strong>${esc(g.verdict)}</strong></p>
+    <p><strong>Your effort (estimate):</strong> ${esc(g.effort)}</p><p><strong>Their wait:</strong> ${c(g.wait)}</p>
+    <p class="mut">Checked ${esc(g.date)}${shared ? '. Shared copy: this site cannot confirm it was not edited.' : ''}</p>
+    <button id="copy">Copy link</button></div>
+  ${sec('Permissions', g.scopes?.map(c))}
+  ${sec('Requirements', g.requirements?.map(c))}
+  ${sec('Steps', g.steps?.map(s => `<strong>${esc(s.who)}:</strong> ${c(s.claim)}`))}
+  ${sec('Blockers', g.blockers?.map(b => `${c(b.claim)}<div><em>What to do:</em> ${esc(b.whatToDo)}</div>`))}
+  ${g.emailDraft ? `<div class="card"><h3>Draft email to the provider</h3><pre>${esc(g.emailDraft)}</pre></div>` : ''}
+  ${g.notTested ? `<div class="card"><h3>Not tested</h3>${esc(g.notTested)}</div>` : ''}
+  ${sec('Pages the agent read', g.sources?.map(s => link(s.url, s.title)))}`;
+  $('copy').onclick = async e => {
+    try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; }
+    catch { e.target.textContent = 'Copy the address bar'; }
+  };
+}
+
+async function route() {
+  const h = location.hash.slice(1);
+  $('status').textContent = '';
+  if (Object.hasOwn(SAVED, h)) return render(SAVED[h], false);
+  if (h.startsWith('g=')) {
+    try { return render(await unpack(h.slice(2)), true); }
+    catch { $('out').textContent = 'This link is incomplete or damaged.'; return; }
+  }
+  $('out').innerHTML = '<h3>Hand-checked guides</h3>' + Object.entries(SAVED)
+    .map(([k, g]) => `<div class="card"><a href="#${k}">${esc(g.app)}</a> <span class="tag">${g.difficulty}</span></div>`).join('');
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const button = e.target.querySelector('button');
+  button.disabled = true; $('out').innerHTML = ''; $('status').textContent = 'Starting…';
+  try {
+    const res = await fetch('/api/generate', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ app: $('app').value, useCase: $('use').value }) });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Request failed (${res.status})`);
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '', done = false, guide;
+    while (!done) {
+      const r = await reader.read(); done = r.done; buf += r.value ?? '';
+      const lines = buf.split('\n'); buf = lines.pop();
+      for (const line of lines.filter(Boolean)) {
+        const m = JSON.parse(line);
+        if (m.error) throw new Error(m.error);
+        if (m.progress) $('status').textContent = m.progress;
+        if (m.guide) guide = m.guide;
+      }
+    }
+    if (!guide) throw new Error('The request timed out. Try again.');
+    if (!guide.problem) history.pushState(null, '', '#g=' + await pack(guide));
+    $('status').textContent = '';
+    render(guide, false);
+  } catch (err) { $('status').textContent = err.message; }
+  finally { button.disabled = false; }
+};
+addEventListener('hashchange', route);
+addEventListener('popstate', route);
+route();

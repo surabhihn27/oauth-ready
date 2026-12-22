@@ -1,0 +1,29 @@
+# OAuth Ready
+
+Type an app name and get a guide to setting up its OAuth app and getting it approved.
+
+## Run it (free plans)
+1. Get a Gemini API key at https://aistudio.google.com/apikey and a Tavily key at https://app.tavily.com
+2. Put this folder in a GitHub repository.
+3. Import the repository at https://vercel.com/new
+4. Add `GEMINI_API_KEY` and `TAVILY_API_KEY` as environment variables, then deploy.
+
+Tests: `npm test`. Local run: `npx vercel dev` with a `.env` file (see `.env.example`).
+
+## Key decisions
+- **Verdict first.** Developers need to know whether launch is quick or slow before they build.
+- **Code decides the evidence label.** "Documented" requires a retrieved page and a quote found on it. The agent can never claim "Tested".
+- **No database.** A shared link carries the guide. Links are long, and shared copies can never show "Tested".
+- **Few depth-first examples** instead of 100 shallow guides.
+
+## What was tested by hand
+GitHub OAuth app registration and Gmail setup up to creating a client (23 December 2026). No user sign-in or review submission.
+
+## Limitations
+- A matching quote shows the text is on the page, not that the claim follows from it. Spot-check sources.
+- Search may return third-party or outdated pages.
+- Verdict and effort are the model's judgment and are not quote-checked.
+- The request limit is per server instance, and free plans can run out.
+- The agent researches but does not attempt setup itself.
+
+Built with AI assistance.

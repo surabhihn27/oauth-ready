@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OAuth Ready: setup guides</title>
+<style>
+:root{--bg:#fafaf7;--card:#fff;--ink:#17201b;--mut:#66706a;--line:#e2e4de;--acc:#1f6f4a}
+@media(prefers-color-scheme:dark){:root{--bg:#111512;--card:#191f1b;--ink:#eef1ee;--mut:#9aa59e;--line:#2b332e;--acc:#5fc492}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:24px 16px}h1 a{color:inherit;text-decoration:none}
+input,button{font:inherit;padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input{width:100%;margin-bottom:8px}button{background:var(--acc);border-color:var(--acc);color:var(--bg);cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+a{color:var(--acc);overflow-wrap:anywhere}.mut{color:var(--mut);font-size:14px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-right:6px;white-space:nowrap}
+.Tested{border-color:var(--acc);color:var(--acc)}.Unverified{border-style:dashed;color:var(--mut)}
+li{margin-bottom:9px}pre{white-space:pre-wrap}
+</style>
+</head>
+<body><main>
+<h1><a href="./">OAuth Ready</a></h1>
+<p class="mut">What it takes to set up an OAuth app and get it approved.</p>
+<form id="form">
+  <input id="app" placeholder="App name or website, e.g. Slack" required maxlength="100" aria-label="App">
+  <input id="use" placeholder="Optional: what should your app do?" maxlength="200" aria-label="Use case">
+  <button>Generate guide</button>
+</form>
+<p id="status" role="status"></p>
+<div id="out"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
