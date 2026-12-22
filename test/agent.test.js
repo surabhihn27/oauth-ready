@@ -56,3 +56,6 @@ test('stops at once on a bad key', async () => {
   await assert.rejects(write('x', '', pages, 'k', 'main-model', 0), /403/);
   assert.equal(calls, 1);
 });
+
+test('a third-party page cannot make a claim Documented', () =>
+  assert.equal(checkGuide({ officialDomains: ['provider.com'], wait: good }, pages).wait.status, 'Unverified'));

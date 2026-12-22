@@ -21,7 +21,8 @@ GitHub OAuth app registration and Gmail setup up to creating a client (23 Decemb
 
 ## Limitations
 - A matching quote shows the text is on the page, not that the claim follows from it. Spot-check sources.
-- Search may return third-party or outdated pages.
+- Search may return third-party or outdated pages. The model names the official domains, which the code then enforces.
+- First live Slack guide said "Self-serve" and listed mention-only permissions for reading messages; the instructions were tightened.
 - Verdict and effort are the model's judgment and are not quote-checked.
 - The request limit is per server instance, and free plans can run out.
 - The agent researches but does not attempt setup itself.
