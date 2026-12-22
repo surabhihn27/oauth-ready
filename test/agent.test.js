@@ -24,25 +24,35 @@ test('full request, with stand-in search and writer', async () => {
   assert.equal(last.guide.wait.status, 'Documented');
 });
 
-test('falls back to the lighter model when busy', async () => {
-  const used = [];
-  globalThis.fetch = async url => {
-    used.push(String(url));
-    return used.length < 3 ? new Response('', { status: 503 })
-      : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"app":"ok"}' }] } }] }));
-  };
-  assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
-  assert.match(used[2], /flash-lite/);
-});
+const answer = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"app":"ok"}' }] } }] }));
 
-test('goes straight to the lighter model after a timeout', async () => {
+test('tries the lighter model when the first is busy or slow', async () => {
   const used = [];
   globalThis.fetch = async url => {
     used.push(String(url));
     if (used.length === 1) throw Object.assign(new Error('slow'), { name: 'TimeoutError' });
-    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"app":"ok"}' }] } }] }));
+    return answer();
   };
   assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
-  assert.equal(used.length, 2);
   assert.match(used[1], /flash-lite/);
+});
+
+test('asks for other models when both are busy', async () => {
+  const used = [];
+  globalThis.fetch = async url => {
+    const u = String(url); used.push(u);
+    if (u.includes('pageSize')) return new Response(JSON.stringify({ models: [
+      { name: 'models/gemini-9.9-flash', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-9.9-flash-image', supportedGenerationMethods: ['generateContent'] }] }));
+    return u.includes('gemini-9.9-flash:') ? answer() : new Response('', { status: 503 });
+  };
+  assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
+  assert.equal(used.length, 4);
+});
+
+test('stops at once on a bad key', async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response('', { status: 403 }); };
+  await assert.rejects(write('x', '', pages, 'k', 'main-model', 0), /403/);
+  assert.equal(calls, 1);
 });
