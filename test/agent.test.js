@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkClaim, checkGuide, isOfficial, readJson, write } from '../lib/agent.js';
+import { checkClaim, checkGuide, isOfficial, readJson, verify, write } from '../lib/agent.js';
 import handler from '../api/generate.js';
 
 const pages = [{ url: 'https://docs.example.com/oauth', title: 'Docs', text: 'Apps must be reviewed by our team before public launch.' }];
@@ -132,3 +132,21 @@ test('a permission is not called hard without a quote about review or limits', (
 
 test('the public is not a plain yes when review is needed', () =>
   assert.equal(checkGuide({ difficulty: 'Review needed', audiences: [{ who: 'The public', answer: 'Yes', claim: good }] }, pages).audiences[2].answer, 'Yes, with limits'));
+
+const reply = obj => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(obj) }] } }] }));
+const quoted = () => checkGuide({ difficulty: 'Review needed', audiences: [{ who: 'Just me', answer: 'Yes', claim: good }] }, pages);
+
+test('the second check removes a quote that does not support its claim', async () => {
+  globalThis.fetch = async () => reply({ unsupported: [0] });
+  const g = await verify(quoted(), 'k', 'm', 45000, 0);
+  assert.equal(g.audiences[0].claim.status, 'Unverified');
+  assert.equal(g.audiences[0].answer, 'Likely, not confirmed');
+  assert.match(g.checkNote, /from 1/);
+});
+
+test('says so when the second check cannot run', async () => {
+  globalThis.fetch = async () => new Response('', { status: 403 });
+  const g = await verify(quoted(), 'k', 'm', 45000, 0);
+  assert.equal(g.audiences[0].claim.status, 'Documented');
+  assert.match(g.checkNote, /could not run/);
+});

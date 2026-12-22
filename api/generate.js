@@ -1,4 +1,4 @@
-import { search, write, checkGuide } from '../lib/agent.js';
+import { search, write, checkGuide, verify } from '../lib/agent.js';
 
 const hits = new Map(); // simple per-instance limit to protect the free quota
 
@@ -17,6 +17,7 @@ export default async function handler(req, res) {
 
   res.setHeader('content-type', 'application/x-ndjson');
   const send = o => res.write(JSON.stringify(o) + '\n');
+  const started = Date.now();
   try {
     send({ progress: 'Searching for official docs…' });
     const pages = await search(app, useCase, TAVILY_API_KEY);
@@ -24,7 +25,10 @@ export default async function handler(req, res) {
     send({ progress: `Reading ${pages.length} pages and writing the guide…` });
     const raw = await write(app, useCase, pages, GEMINI_API_KEY, GEMINI_MODEL);
     send({ progress: 'Checking claims against sources…' });
-    send({ guide: checkGuide(raw, pages, app) });
+    const guide = checkGuide(raw, pages, app);
+    send({ progress: 'Double-checking that each quote supports its claim…' });
+    const left = Math.min(45000, 285000 - (Date.now() - started));
+    send({ guide: await verify(guide, GEMINI_API_KEY, GEMINI_MODEL, left) });
   } catch (e) {
     console.error(e);
     send({ error: e.message || 'Something went wrong.' });

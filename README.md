@@ -14,6 +14,7 @@ Tests: `npm test`. Local run: `npx vercel dev` with a `.env` file (see `.env.exa
 - **Verdict first.** Developers need to know whether launch is quick or slow before they build.
 - **Code decides the evidence label.** "Documented" requires a retrieved page and a quote found on it. The agent can never claim "Tested".
 - **No database.** A shared link carries the guide. Links are long, and shared copies can never show "Tested".
+- **A second check on every quote.** A separate request removes "Documented" where the quote does not support the claim. It doubles AI usage per guide.
 - **Three audiences in one guide.** "Can I ship it?" differs for yourself, your team and the public.
 - **Show the way around.** The guide names the permission that triggers review and any lighter one it found.
 - **Publish the misses.** `/scorecard.html` lists what the live agent got right and wrong.
@@ -23,7 +24,7 @@ Tests: `npm test`. Local run: `npx vercel dev` with a `.env` file (see `.env.exa
 GitHub OAuth app registration and Gmail setup up to creating a client (23 December 2026). No user sign-in or review submission.
 
 ## Limitations
-- A matching quote shows the text is on the page, not that the claim follows from it. Spot-check sources.
+- A matching quote shows the text is on the page. A second AI check then asks whether it supports the claim, but that check can be wrong too. Spot-check sources.
 - Search may return third-party or outdated pages. The code, not the model, decides which pages are official (the domain must carry the app's name, plus a short list of exceptions), so some real official pages may stay Unverified.
 - Only claims are quote-checked. The verdict is not, and it can leave out a restriction: one LinkedIn run did not mention the API terms on automated posting.
 - First live Slack guide said "Self-serve" and listed mention-only permissions for reading messages; the instructions were tightened.

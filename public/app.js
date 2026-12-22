@@ -40,6 +40,7 @@ function render(g, shared) {
     <p><strong>${esc(g.verdict)}</strong></p>
     <p><strong>Your effort (estimate):</strong> ${esc(g.effort)}</p><p><strong>Their wait:</strong> ${c(g.wait)}</p>
     <p class="mut">Checked ${esc(g.date)} (UTC)${shared ? '. Shared copy: this site cannot confirm it was not edited.' : ''}</p>
+    ${g.checkNote ? `<p class="mut">${esc(g.checkNote)}</p>` : ''}
     <button id="copy">Copy link</button></div>
   ${who}
   ${hard}

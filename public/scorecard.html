@@ -15,22 +15,24 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}td,th{b
 <p><a href="./">← OAuth Ready</a></p>
 <h1>How accurate is it?</h1>
 <p>Results from hand-testing the live agent on 23 December 2026. This is a small sample chosen while debugging, not a benchmark.</p>
+<p>Of 15 checks: <strong>5 right</strong>, <strong>3 mistakes fixed and seen working</strong>, 6 changed but not retested, 1 still open.</p>
 <div class="scroll"><table>
 <tr><th>Test</th><th>What the agent did</th><th>Result</th><th>What happened next</th></tr>
-<tr><td>Slack</td><td>Called it “Self-serve”.</td><td><strong>Wrong</strong></td><td>Missed <a href="https://api.slack.com/changelog/automation">Marketplace distribution</a>. Instructions changed; later runs raised it.</td></tr>
-<tr><td>Slack</td><td>Gave a mention-only permission for reading messages.</td><td><strong>Wrong</strong></td><td>Reading channels needs <a href="https://docs.slack.dev/reference/scopes/channels.history.md">channels:history</a>. A later run still did not name it; fix not retested.</td></tr>
-<tr><td>Slack</td><td>Marked every claim Unverified.</td><td><strong>Wrong</strong></td><td>Fixed: the next run had Documented claims with quotes.</td></tr>
 <tr><td>Slack</td><td>Reported a 1 request per minute history limit for unlisted commercial apps.</td><td><strong>Right</strong></td><td>Matches <a href="https://api.slack.com/changelog/2025-05-terms-rate-limit-update-and-faq">Slack’s notice</a>.</td></tr>
 <tr><td>LinkedIn</td><td>Said the Share on LinkedIn product grants w_member_social.</td><td><strong>Right</strong></td><td>Matches <a href="https://developer.linkedin.com/documents/share-api">LinkedIn’s page</a>.</td></tr>
-<tr><td>LinkedIn</td><td>Marked third-party text as Documented.</td><td><strong>Wrong</strong></td><td>The model was choosing what counted as official. Code decides now; a member article still slipped through, and that fix is not retested.</td></tr>
-<tr><td>LinkedIn</td><td>Verdict left out the API terms on automated posting.</td><td><strong>Missed</strong></td><td>Open. Verdicts are not quote-checked.</td></tr>
 <tr><td>Zorblatt CRM (made up)</td><td>Said it does not seem to exist.</td><td><strong>Right</strong></td><td>No change.</td></tr>
 <tr><td>Gmail, sending only</td><td>Asked for gmail.send and not for permission to read mail.</td><td><strong>Right</strong></td><td>Matches <a href="https://developers.google.com/workspace/gmail/api/auth/scopes">Google’s scope list</a>.</td></tr>
-<tr><td>Gmail, sending only</td><td>Suggested an add-on permission as a lighter option.</td><td><strong>Wrong</strong></td><td>It only works inside a Workspace add-on. Instructions changed; not retested.</td></tr>
-<tr><td>Zoho CRM</td><td>Backed “The public: Yes” with a page about Zoho Payments.</td><td><strong>Wrong</strong></td><td>A different product. Instructions changed; not retested.</td></tr>
-<tr><td>Calendly and Zoho</td><td>Showed “What you give up” as blank or broken text.</td><td><strong>Wrong</strong></td><td>Display bug, fixed in code.</td></tr>
-<tr><td>Canva</td><td>Called a permission hard without evidence that it triggers review.</td><td><strong>Wrong</strong></td><td>The code now needs a quote mentioning review or limits; not retested.</td></tr>
 <tr><td>Calendly</td><td>Showed unconfirmed answers as “Likely, not confirmed”.</td><td><strong>Right</strong></td><td>Retested after the change.</td></tr>
+<tr><td>Slack</td><td>Called it “Self-serve”.</td><td><strong>Wrong</strong></td><td><strong>Fixed.</strong> Later runs raised Marketplace distribution.</td></tr>
+<tr><td>Slack</td><td>Marked every claim Unverified.</td><td><strong>Wrong</strong></td><td><strong>Fixed.</strong> The next run had Documented claims with quotes.</td></tr>
+<tr><td>Calendly and Zoho</td><td>Showed “What you give up” as blank or broken text.</td><td><strong>Wrong</strong></td><td><strong>Fixed.</strong> Display bug. Later runs showed no broken text.</td></tr>
+<tr><td>Slack</td><td>Gave a mention-only permission for reading messages.</td><td><strong>Wrong</strong></td><td><strong>Changed, not retested.</strong> Reading channels needs <a href="https://docs.slack.dev/reference/scopes/channels.history.md">channels:history</a>. A later run still did not name it.</td></tr>
+<tr><td>LinkedIn</td><td>Marked third-party text as Documented.</td><td><strong>Wrong</strong></td><td><strong>Changed, not retested.</strong> The code now decides what is official. A retest marked blogs as third party; a later fix for member articles has not been rerun.</td></tr>
+<tr><td>Gmail, sending only</td><td>Suggested an add-on permission as a lighter option.</td><td><strong>Wrong</strong></td><td><strong>Changed, not retested.</strong> It only works inside a Workspace add-on. Instructions changed.</td></tr>
+<tr><td>Zoho CRM</td><td>Backed “The public: Yes” with a page about Zoho Payments.</td><td><strong>Wrong</strong></td><td><strong>Changed, not retested.</strong> A different product. Instructions changed.</td></tr>
+<tr><td>Canva</td><td>Called a permission hard without evidence that it triggers review.</td><td><strong>Wrong</strong></td><td><strong>Changed, not retested.</strong> The code now needs a quote mentioning review or limits.</td></tr>
+<tr><td>Calendly</td><td>Backed “Just me: Yes” with a quote about other users’ data.</td><td><strong>Wrong</strong></td><td><strong>Changed, not retested.</strong> A second AI check now asks whether each quote supports its claim.</td></tr>
+<tr><td>LinkedIn</td><td>Verdict left out the API terms on automated posting.</td><td><strong>Missed</strong></td><td><strong>Still open.</strong> Verdicts are not quote-checked.</td></tr>
 </table></div>
 <p><strong>Takeaway:</strong> a quote that matches a page does not make a guide right. Read the source before you rely on a claim.</p>
 <p class="mut">The “Who can you ship it to?” and “What makes this hard” features were added partway through, so only the Gmail, Zoho, Canva and Calendly rows cover them.</p>
