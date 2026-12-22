@@ -65,3 +65,9 @@ test("counts the provider's own site, even if the model named another domain", (
   const claim = { text: 't', status: 'Documented', source: own[0].url, quote: 'You need channels:history to read public messages.' };
   assert.equal(checkGuide({ officialDomains: ['slack.com'], wait: claim }, own, 'slack').wait.status, 'Documented');
 });
+
+test('shows quotes without markdown symbols', () => {
+  const md = [{ url: 'https://docs.example.com/m', title: 'x', text: 'Add the [`chat:write`](https://x.example) scope to your app first.' }];
+  const claim = { text: 't', status: 'Documented', source: md[0].url, quote: 'Add the [`chat:write`](https://x.example) scope to your app first.' };
+  assert.equal(checkClaim(claim, md).quote, 'Add the chat:write scope to your app first.');
+});
