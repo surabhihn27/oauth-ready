@@ -38,7 +38,7 @@ function render(g, shared) {
   ${sec('Blockers', g.blockers?.map(b => `${c(b.claim)}<div><em>What to do:</em> ${esc(b.whatToDo)}</div>`))}
   ${g.emailDraft ? `<div class="card"><h3>Draft email to the provider</h3><pre>${esc(g.emailDraft)}</pre></div>` : ''}
   ${g.notTested ? `<div class="card"><h3>Not tested</h3>${esc(g.notTested)}</div>` : ''}
-  ${sec('Pages the agent read', g.sources?.map(s => link(s.url, s.title)))}`;
+  ${sec('Pages the agent read', g.sources?.map(s => link(s.url, s.title) + (s.official === undefined ? '' : s.official ? ' (official)' : ' (third party)')))}`;
   $('copy').onclick = async e => {
     try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; }
     catch { e.target.textContent = 'Copy the address bar'; }

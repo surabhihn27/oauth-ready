@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkClaim, checkGuide, write } from '../lib/agent.js';
+import { checkClaim, checkGuide, isOfficial, write } from '../lib/agent.js';
 import handler from '../api/generate.js';
 
 const pages = [{ url: 'https://docs.example.com/oauth', title: 'Docs', text: 'Apps must be reviewed by our team before public launch.' }];
@@ -57,17 +57,26 @@ test('stops at once on a bad key', async () => {
   assert.equal(calls, 1);
 });
 
-test('a third-party page cannot make a claim Documented', () =>
-  assert.equal(checkGuide({ officialDomains: ['provider.com'], wait: good }, pages).wait.status, 'Unverified'));
-
 test("counts the provider's own site, even if the model named another domain", () => {
   const own = [{ url: 'https://docs.slack.dev/a', title: 'x', text: 'You need [`channels:history`](https://docs.slack.dev/b) to read public messages.' }];
   const claim = { text: 't', status: 'Documented', source: own[0].url, quote: 'You need channels:history to read public messages.' };
-  assert.equal(checkGuide({ officialDomains: ['slack.com'], wait: claim }, own, 'slack').wait.status, 'Documented');
+  assert.equal(checkGuide({ wait: claim }, own, 'slack').wait.status, 'Documented');
 });
 
 test('shows quotes without markdown symbols', () => {
   const md = [{ url: 'https://docs.example.com/m', title: 'x', text: 'Add the [`chat:write`](https://x.example) scope to your app first.' }];
   const claim = { text: 't', status: 'Documented', source: md[0].url, quote: 'Add the [`chat:write`](https://x.example) scope to your app first.' };
   assert.equal(checkClaim(claim, md).quote, 'Add the chat:write scope to your app first.');
+});
+
+test('a third-party page is never Documented, whatever the model says', () => {
+  const blog = [{ url: 'https://contentin.io/blog', title: 'x', text: pages[0].text }];
+  const guide = checkGuide({ officialDomains: ['contentin.io'], wait: { ...good, source: blog[0].url } }, blog, 'LinkedIn');
+  assert.equal(guide.wait.status, 'Unverified');
+  assert.equal(guide.sources[0].official, false);
+});
+
+test('knows where LinkedIn publishes its docs', () => {
+  assert.ok(isOfficial('https://learn.microsoft.com/en-us/linkedin/consumer', 'LinkedIn'));
+  assert.ok(!isOfficial('https://learn.microsoft.com/en-us/connectors/other', 'LinkedIn'));
 });
