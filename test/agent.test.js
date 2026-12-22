@@ -34,3 +34,15 @@ test('falls back to the lighter model when busy', async () => {
   assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
   assert.match(used[2], /flash-lite/);
 });
+
+test('goes straight to the lighter model after a timeout', async () => {
+  const used = [];
+  globalThis.fetch = async url => {
+    used.push(String(url));
+    if (used.length === 1) throw Object.assign(new Error('slow'), { name: 'TimeoutError' });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"app":"ok"}' }] } }] }));
+  };
+  assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
+  assert.equal(used.length, 2);
+  assert.match(used[1], /flash-lite/);
+});
