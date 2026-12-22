@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     send({ progress: `Reading ${pages.length} pages and writing the guide…` });
     const raw = await write(app, useCase, pages, GEMINI_API_KEY, GEMINI_MODEL);
     send({ progress: 'Checking claims against sources…' });
-    send({ guide: checkGuide(raw, pages) });
+    send({ guide: checkGuide(raw, pages, app) });
   } catch (e) {
     console.error(e);
     send({ error: e.message || 'Something went wrong.' });

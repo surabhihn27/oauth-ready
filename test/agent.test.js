@@ -59,3 +59,9 @@ test('stops at once on a bad key', async () => {
 
 test('a third-party page cannot make a claim Documented', () =>
   assert.equal(checkGuide({ officialDomains: ['provider.com'], wait: good }, pages).wait.status, 'Unverified'));
+
+test("counts the provider's own site, even if the model named another domain", () => {
+  const own = [{ url: 'https://docs.slack.dev/a', title: 'x', text: 'You need [`channels:history`](https://docs.slack.dev/b) to read public messages.' }];
+  const claim = { text: 't', status: 'Documented', source: own[0].url, quote: 'You need channels:history to read public messages.' };
+  assert.equal(checkGuide({ officialDomains: ['slack.com'], wait: claim }, own, 'slack').wait.status, 'Documented');
+});

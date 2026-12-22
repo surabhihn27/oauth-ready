@@ -30,7 +30,7 @@ function render(g, shared) {
   <div class="card"><h2>${esc(g.app)}</h2><span class="tag">${esc(g.difficulty)}</span>
     <p><strong>${esc(g.verdict)}</strong></p>
     <p><strong>Your effort (estimate):</strong> ${esc(g.effort)}</p><p><strong>Their wait:</strong> ${c(g.wait)}</p>
-    <p class="mut">Checked ${esc(g.date)}${shared ? '. Shared copy: this site cannot confirm it was not edited.' : ''}</p>
+    <p class="mut">Checked ${esc(g.date)} (UTC)${shared ? '. Shared copy: this site cannot confirm it was not edited.' : ''}</p>
     <button id="copy">Copy link</button></div>
   ${sec('Permissions', g.scopes?.map(c))}
   ${sec('Requirements', g.requirements?.map(c))}
