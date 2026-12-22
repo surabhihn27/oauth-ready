@@ -112,3 +112,14 @@ test('asks another model when the answer is unreadable', async () => {
   assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
   assert.equal(calls, 2);
 });
+
+test('an unconfirmed yes is not shown as yes, and self-serve has no hard permission', () => {
+  const g = checkGuide({ difficulty: 'Self-serve', hardest: { scope: 'x' }, audiences: [{ who: 'Just me', answer: 'Yes' }] }, pages);
+  assert.equal(g.audiences[0].answer, 'Likely, not confirmed');
+  assert.equal(g.hardest, null);
+});
+
+test('never shows an object where text belongs', () => {
+  const g = checkGuide({ hardest: { scope: 'a', lighter: { scope: 'b', tradeoff: { text: 'No history.' } } } }, pages);
+  assert.equal(g.hardest.lighter.tradeoff, 'No history.');
+});

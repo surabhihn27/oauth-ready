@@ -33,7 +33,7 @@ function render(g, shared) {
     `<div class="row"><strong>${esc(a.who)}</strong><span class="tag">${esc(a.answer)}</span><div>${c(a.claim)}</div></div>`).join('')}</div>` : '';
   const h = g.hardest;
   const hard = h ? `<div class="card"><h3>What makes this hard: ${esc(short(h.scope))}</h3><div>${c(h.why)}</div>${h.lighter
-    ? `<h4>Can you avoid it? Try ${esc(short(h.lighter.scope))}</h4><div>${c(h.lighter.claim)}</div><p><em>What you give up:</em> ${esc(h.lighter.tradeoff)}</p>`
+    ? `<h4>Can you avoid it? Try ${esc(short(h.lighter.scope))}</h4><div>${c(h.lighter.claim)}</div>${h.lighter.tradeoff ? `<p><em>What you give up:</em> ${esc(h.lighter.tradeoff)}</p>` : ''}`
     : '<p class="mut">No lighter permission found in the pages read.</p>'}</div>` : '';
   $('out').innerHTML = `
   <div class="card"><h2>${esc(g.app)}</h2><span class="tag">${esc(g.difficulty)}</span>
