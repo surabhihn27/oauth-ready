@@ -120,6 +120,15 @@ test('an unconfirmed yes is not shown as yes, and self-serve has no hard permiss
 });
 
 test('never shows an object where text belongs', () => {
-  const g = checkGuide({ hardest: { scope: 'a', lighter: { scope: 'b', tradeoff: { text: 'No history.' } } } }, pages);
+  const g = checkGuide({ hardest: { scope: 'a', why: good, lighter: { scope: 'b', tradeoff: { text: 'No history.' } } } }, pages);
   assert.equal(g.hardest.lighter.tradeoff, 'No history.');
 });
+
+test('a permission is not called hard without a quote about review or limits', () => {
+  const plain = [{ url: 'https://docs.example.com/s', title: 'x', text: 'Publish brand templates associated with the brand of this user.' }];
+  const why = { text: 't', status: 'Documented', source: plain[0].url, quote: 'Publish brand templates associated with the brand' };
+  assert.equal(checkGuide({ difficulty: 'Review needed', hardest: { scope: 'a', why } }, plain).hardest, null);
+});
+
+test('the public is not a plain yes when review is needed', () =>
+  assert.equal(checkGuide({ difficulty: 'Review needed', audiences: [{ who: 'The public', answer: 'Yes', claim: good }] }, pages).audiences[2].answer, 'Yes, with limits'));
