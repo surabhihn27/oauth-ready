@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkClaim, checkGuide } from '../lib/agent.js';
+import { checkClaim, checkGuide, write } from '../lib/agent.js';
 import handler from '../api/generate.js';
 
 const pages = [{ url: 'https://docs.example.com/oauth', title: 'Docs', text: 'Apps must be reviewed by our team before public launch.' }];
@@ -22,4 +22,15 @@ test('full request, with stand-in search and writer', async () => {
   await handler({ method: 'POST', body: { app: 'Example' }, headers: {} }, res);
   const last = JSON.parse(out.trim().split('\n').pop());
   assert.equal(last.guide.wait.status, 'Documented');
+});
+
+test('falls back to the lighter model when busy', async () => {
+  const used = [];
+  globalThis.fetch = async url => {
+    used.push(String(url));
+    return used.length < 3 ? new Response('', { status: 503 })
+      : new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"app":"ok"}' }] } }] }));
+  };
+  assert.equal((await write('x', '', pages, 'k', 'main-model', 0)).app, 'ok');
+  assert.match(used[2], /flash-lite/);
 });
